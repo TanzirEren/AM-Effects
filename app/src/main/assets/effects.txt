@@ -1,0 +1,20 @@
+bc|Color|Brightness & Contrast|Adjusts how light or dark a layer is and the gap between highlights and shadows.|লেয়ারের আলো-অন্ধকার এবং হাইলাইট ও শ্যাডোর পার্থক্য নিয়ন্ত্রণ করে।|Fix dull footage, make anime frames punchy.|Brightness, Contrast
+hue|Color|Hue Shift|Rotates colors around the color wheel to recolor the whole layer.|কালার হুইলে ঘুরিয়ে পুরো লেয়ারের রং বদলে দেয়।|RGB color cycles, recoloring anime scenes.|Hue Shift
+lsh|Color|Long Shadow|Casts a long flat shadow in one direction.|এক দিকে লম্বা ফ্ল্যাট ছায়া ফেলে।|Typography, flat logos, icons.|Angle, Size, Alpha, Color
+lg|Glow|Light Glow|Adds a soft halo around bright areas.|উজ্জ্বল অংশের চারপাশে নরম আলোর আভা যোগ করে।|Neon text, auras, logo highlights.|Diffusion, Threshold, Intensity, Colour
+dg|Glow|Deep Glow|Creates a large smooth glow from bright edges or areas.|উজ্জ্বল প্রান্ত বা অংশ থেকে বড় ও মসৃণ গ্লো তৈরি করে।|Neon outlines, energy, magic power.|Glow Radius, Intensity
+sb|Glow|Soft Bloom|Makes highlights bloom in a dreamy way.|হাইলাইটকে স্বপ্নিল ব্লুম ইফেক্ট দেয়।|Romantic and dreamy edits.|Intensity, Radius
+gb|Blur|Gaussian Blur|Smooth even blur; animate it for focus reveals.|মসৃণ ও সমান ব্লার; কীফ্রেম দিয়ে ফোকাস রিভিল করা যায়।|Background softening, transitions.|Strength
+mb|Blur|Motion Blur|Directional blur for moving layers.|চলমান লেয়ারে দিকনির্দেশক ব্লার যোগ করে।|Swipes, zooms, fast anime shake.|Amount, Quality
+sp|Blur|Spin Blur|Radial spinning blur around a center point.|কেন্দ্র ঘিরে ঘূর্ণায়মান ব্লার তৈরি করে।|Circular transitions, vortex feel.|Center, Strength
+mo|Blur|Mosaic|Turns the image into large pixel blocks.|ছবিকে বড় পিক্সেল ব্লকে ভেঙে দেয়।|Pixel transitions, hiding areas.|Size, Offset
+rgb|Glitch|RGB Split|Separates red, green and blue channels for a glitch look.|লাল, সবুজ ও নীল চ্যানেল আলাদা করে গ্লিচ লুক দেয়।|Beat-synced glitch, impact frames.|Strength, Angle, Center
+gml|Glitch|Glitch Mask Lines|Line-based horizontal glitch distortion.|লাইনভিত্তিক অনুভূমিক গ্লিচ বিকৃতি তৈরি করে।|Cyberpunk titles, digital transitions.|Auto Progress, Speed, Style
+wc|Transition|Wipe Circle|Reveals or hides a layer through a circular opening.|গোলাকার ছিদ্রের মাধ্যমে লেয়ার দেখায় বা লুকায়।|Logo reveals, iris transitions.|Circle Size, Width/Height, Feather, Invert Mask
+pc|Transition|Page Curl|Turns a layer like a page of a book.|বইয়ের পাতা উল্টানোর মতো লেয়ার ঘোরায়।|Book and photo transitions.|Progress, Radius, Angle
+sh|Transition|Shatter Break|Breaks a layer into shards.|লেয়ারকে ভাঙা টুকরোয় ভাগ করে।|Impact transitions, title breakup.|Progress, Shard Type, Explosion Force, Gravity
+os|Motion|Oscillate|Moves a layer back and forth automatically.|লেয়ারকে স্বয়ংক্রিয়ভাবে সামনে-পিছনে সরায়।|Idle floating, subtle shake.|Angle, Frequency, Magnitude
+sw|Motion|Swing|Rotates a layer around its pivot like a pendulum.|পিভটকে কেন্দ্র করে দোলকের মতো ঘোরায়।|Hanging signs, limb movement.|Frequency, Angle 1, Angle 2, Phase
+gr|Background|Grid|Draws a grid of lines on a layer.|লেয়ারে রেখার গ্রিড আঁকে।|Tech HUD, blueprint backgrounds.|Offset, Spacing, Width, Color
+tp|Text|Text Progress|Types text out letter by letter.|অক্ষর একটি একটি করে টাইপ করে দেখায়।|Typing animation, subtitles.|Start/End, Cursor
+ck|Mask|Chroma Key|Removes a green or blue background to make it transparent.|গ্রিন বা ব্লু ব্যাকগ্রাউন্ড মুছে স্বচ্ছ করে।|Green screen compositing.|Key Colour, Threshold, Feather
