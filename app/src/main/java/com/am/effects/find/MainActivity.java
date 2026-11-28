@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
     c.addView(e,lp(-1,-2,8));
     LinearLayout acts=new LinearLayout(this); final TextView[] sv=new TextView[1];
     sv[0]=btn(pickLabel(id),()->saveDlg(id,sv[0])); acts.addView(sv[0],new LinearLayout.LayoutParams(0,-2,1));
-    TextView cp=btn(t("Copy name","নাম কপি"),()->{((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("fx",f[2]));toast(t("Copied","কপি হয়েছে"));});
+    TextView cp=btn(t("Copy name","নাম কপি"),()->{((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("fx",f[2]));toast(t("Copied","কপি হয়েছে"));});
     LinearLayout.LayoutParams p1=new LinearLayout.LayoutParams(0,-2,1); p1.leftMargin=dp(8); acts.addView(cp,p1);
     TextView sh=btn(t("Share","শেয়ার"),()->{Intent i=new Intent(Intent.ACTION_SEND);i.setType("text/plain");i.putExtra(Intent.EXTRA_TEXT,"Alight Motion: "+f[2]+" — "+f[3]);startActivity(Intent.createChooser(i,null));});
     LinearLayout.LayoutParams p2=new LinearLayout.LayoutParams(0,-2,1); p2.leftMargin=dp(8); acts.addView(sh,p2);
