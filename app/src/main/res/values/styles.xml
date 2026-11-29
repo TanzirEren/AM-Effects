@@ -1,0 +1,6 @@
+<resources>
+<style name="AppLight" parent="android:Theme.Material.Light.NoActionBar"><item name="android:colorAccent">#3DBE7A</item><item name="android:windowBackground">@android:color/white</item></style>
+<style name="AppDark" parent="android:Theme.Material.NoActionBar"><item name="android:colorAccent">#7BE3A8</item><item name="android:windowBackground">#0A0F0C</item></style>
+<style name="Dlg" parent="android:Theme.Material.Light.Dialog.Alert"><item name="android:colorAccent">#3DBE7A</item><item name="android:windowBackground">@drawable/dlg_bg</item></style>
+<style name="DlgDark" parent="android:Theme.Material.Dialog.Alert"><item name="android:colorAccent">#7BE3A8</item><item name="android:windowBackground">@drawable/dlg_bg_dark</item></style>
+</resources>
