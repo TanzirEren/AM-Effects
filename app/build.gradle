@@ -1,6 +1,7 @@
 plugins { id 'com.android.application' }
 
 def ksFile = System.getenv("KEYSTORE_FILE")
+def runNum = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
 
 android {
     namespace 'com.am.effects.find'
@@ -9,7 +10,7 @@ android {
         applicationId 'com.am.effects.find'
         minSdk 24
         targetSdk 34
-        versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+        versionCode = runNum
         versionName '1.0'
     }
     signingConfigs {
