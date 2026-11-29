@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
     TextView nm=tv(f[2],14,true); nm.setCompoundDrawables(vic(ci(f[1]),dp(16),cAc),null,pk?vic(56,dp(14),cAc):null,null); nm.setCompoundDrawablePadding(dp(8)); r.addView(nm);
     TextView d=tv(cn(f[1])+" · "+(bn?f[4]:f[3]),11,false); d.setTextColor(cMute); d.setMaxLines(2); d.setEllipsize(TextUtils.TruncateAt.END); r.addView(d,lp(-2,-2,3));
     String n=jo("notes").optString(f[0]); if(n.length()>0){TextView nn=tv(n,10,false);nn.setTextColor(cMute);nn.setMaxLines(1);nn.setEllipsize(TextUtils.TruncateAt.END);r.addView(nn,lp(-2,-2,3));}
-    r.setOnClickListener(v->detail(f[0])); return r; }
+    JSONArray im=imgs(f[0]); if(im.length()>0) r.addView(thumb(im.optString(0),300,110),lp(-1,dp(110),8)); r.setOnClickListener(v->detail(f[0])); return r; }
   void fill(LinearLayout box,List<String[]> l){ box.removeAllViews(); int i=0; for(String[] f:l){ View v=row(f); v.setAlpha(0); v.animate().alpha(1).setStartDelay(Math.min(i,10)*25).setDuration(220).start(); box.addView(v,lp(-1,-2,i==0?0:8)); i++; }
     if(l.isEmpty()) box.addView(tv(t("Nothing here yet.","এখানে এখনও কিছু নেই।"),12,false)); }
 
@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
     c.addView(tv(t("Your note (auto-saved)","আপনার নোট (অটো সেভ)"),12,true),lp(-2,-2,16));
     EditText e=new EditText(this); e.setTextSize(12); e.setMinLines(3); e.setGravity(Gravity.TOP); e.setBackground(glass(14,cCard)); e.setPadding(dp(14),dp(12),dp(14),dp(12)); e.setText(jo("notes").optString(id)); e.setHint(t("Write your tips…","আপনার টিপস লিখুন…"));
     e.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int b,int d){} public void onTextChanged(CharSequence s,int a,int b,int d){} public void afterTextChanged(Editable s){JSONObject n=jo("notes");set(n,id,s.toString());put("notes",n);}});
-    c.addView(e,lp(-1,-2,8));
+    c.addView(e,lp(-1,-2,8)); c.addView(tv(t("Photos","ছবি"),12,true),lp(-2,-2,14)); c.addView(imgStrip(id,()->detail(id)),lp(-1,-2,8)); c.addView(tv(t("Before / After","আগে / পরে"),12,true),lp(-2,-2,16)); c.addView(compare(id,()->detail(id)),lp(-1,-2,4));
     LinearLayout acts=new LinearLayout(this); final TextView[] sv=new TextView[1];
     sv[0]=btn(pickLabel(id),()->saveDlg(id,sv[0])); acts.addView(sv[0],new LinearLayout.LayoutParams(0,-2,1));
     TextView cp=btn(t("Copy name","নাম কপি"),()->{((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("fx",f[2]));toast(t("Copied","কপি হয়েছে"));});
@@ -188,7 +188,7 @@ public class MainActivity extends Activity {
     EditText b=new EditText(this); b.setHint(t("Bio","বায়ো")); b.setText(sp.getString("bio","")); b.setTextSize(13); b.setBackground(glass(16,cCard)); b.setPadding(dp(16),dp(12),dp(16),dp(12)); l.addView(b,lp(-1,-2,10));
     new AlertDialog.Builder(this,dlg).setView(l).setNegativeButton(t("Cancel","বাতিল"),null).setPositiveButton(t("Save","সেভ"),(d,w)->{sp.edit().putString("name",n.getText().toString()).putString("bio",b.getText().toString()).apply(); if(aside.getVisibility()==View.VISIBLE)fillAside();}).show(); }
   void pickPhoto(){Intent i=new Intent(Intent.ACTION_GET_CONTENT);i.setType("image/*");startActivityForResult(i,7);}
-  @Override protected void onActivityResult(int rq,int rs,Intent d){ if(rq==7&&rs==RESULT_OK&&d!=null){ try(InputStream in=getContentResolver().openInputStream(d.getData())){ BitmapFactory.Options o=new BitmapFactory.Options(); o.inSampleSize=2; Bitmap b=BitmapFactory.decodeStream(in,null,o); int m=Math.min(b.getWidth(),b.getHeight());
+  @Override protected void onActivityResult(int rq,int rs,Intent d){ if(rs==RESULT_OK&&d!=null){ if(rq==11){gotImgs(d);return;} if(rq==21){doBackup(d.getData());return;} if(rq==22){doRestore(d.getData());return;} } if(rq==7&&rs==RESULT_OK&&d!=null){ try(InputStream in=getContentResolver().openInputStream(d.getData())){ BitmapFactory.Options o=new BitmapFactory.Options(); o.inSampleSize=2; Bitmap b=BitmapFactory.decodeStream(in,null,o); int m=Math.min(b.getWidth(),b.getHeight());
       b=Bitmap.createScaledBitmap(Bitmap.createBitmap(b,(b.getWidth()-m)/2,(b.getHeight()-m)/2,m,m),256,256,true); try(FileOutputStream f=new FileOutputStream(new File(getFilesDir(),"avatar.png"))){b.compress(Bitmap.CompressFormat.PNG,100,f);} if(aside.getVisibility()==View.VISIBLE)fillAside(); }catch(Exception e){toast("Error");} } }
 
   void settings(){ onBack=()->show(tab); LinearLayout c=col(); c.addView(back(t("Settings","সেটিংস")));
@@ -197,12 +197,12 @@ public class MainActivity extends Activity {
     hd(c,t("Home","হোম")); sw(c,t("Show banner video","ব্যানার ভিডিও দেখান"),"banner",true); sw(c,t("Banner video sound","ব্যানার ভিডিও সাউন্ড"),"snd",true);
     sw(c,t("Show Effect of the day","আজকের ইফেক্ট দেখান"),"eod",true); sw(c,t("Show recently viewed","সম্প্রতি দেখা দেখান"),"rec",true); sw(c,t("Sort A–Z by default","ডিফল্টে A–Z সাজান"),"az",false);
     seg(c,t("Open app on","অ্যাপ খুলবে"),new String[]{t("Home","হোম"),t("Search","সার্চ"),"My Pick"},sp.getInt("start",0),k->{sp.edit().putInt("start",k).apply();settings();});
-    hd(c,t("Data","ডেটা")); c.addView(btn(t("Clear search history","সার্চ হিস্টরি মুছুন"),()->{put("hist",new JSONArray());toast("OK");}),lp(-2,-2,10));
+    hd(c,t("Data","ডেটা")); c.addView(btn(lab(55,t("Backup to file","ফাইলে ব্যাকআপ")),()->backup()),lp(-2,-2,10)); c.addView(btn(lab(54,t("Restore from file","ফাইল থেকে রিস্টোর")),()->restore()),lp(-2,-2,10)); c.addView(btn(t("Clear search history","সার্চ হিস্টরি মুছুন"),()->{put("hist",new JSONArray());toast("OK");}),lp(-2,-2,10));
     c.addView(btn(t("Reset ranking","র‍্যাংকিং রিসেট"),()->{put("usage",new JSONObject());put("recent",new JSONArray());toast("OK");}),lp(-2,-2,10));
     c.addView(btn(t("Reset learned progress","শেখার অগ্রগতি রিসেট"),()->ask(t("Reset learned progress?","অগ্রগতি রিসেট করবেন?"),()->put("learned",new JSONObject()))),lp(-2,-2,10));
     c.addView(btn(t("Delete all notes","সব নোট মুছুন"),()->ask(t("Delete every note?","সব নোট মুছবেন?"),()->put("notes",new JSONObject()))),lp(-2,-2,10));
     c.addView(btn(t("Reset everything","সবকিছু রিসেট"),()->ask(t("Erase all app data (folders, picks, notes, settings)?","সব ডেটা মুছবেন (ফোল্ডার, পিক, নোট, সেটিংস)?"),()->{sp.edit().clear().apply();recreate();})),lp(-2,-2,10));
-    hd(c,t("About","সম্পর্কে")); TextView ab=tv("AM Effects v1.0 · com.am.effects.find\n"+t("Unofficial guide, not affiliated with Alight Motion.","অনানুষ্ঠানিক গাইড; Alight Motion-এর সাথে সম্পর্কিত নয়।"),11,false); ab.setTextColor(cMute); c.addView(ab,lp(-2,-2,8)); swap(c); }
+    hd(c,t("About","সম্পর্কে")); TextView ab=tv("AM Effects v2.0.0 · com.am.effects.find\n"+t("Unofficial guide, not affiliated with Alight Motion.","অনানুষ্ঠানিক গাইড; Alight Motion-এর সাথে সম্পর্কিত নয়।"),11,false); ab.setTextColor(cMute); c.addView(ab,lp(-2,-2,8)); swap(c); }
   void hd(LinearLayout c,String s){TextView h=tv(s.toUpperCase(),11,true);h.setTextColor(cAc);h.setLetterSpacing(.1f);c.addView(h,lp(-2,-2,26));}
   void ask(String m,Runnable ok){new AlertDialog.Builder(this,dlg).setMessage(m).setNegativeButton(t("Cancel","বাতিল"),null).setPositiveButton("OK",(d,w)->ok.run()).show();}
   void seg(LinearLayout c,String label,String[] o,int cur,java.util.function.IntConsumer cb){ c.addView(tv(label,12,false),lp(-2,-2,14)); LinearLayout r=new LinearLayout(this);
@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
     add(r,lab(47,t("Random","র‍্যান্ডম")),()->detail(fx.get(new Random().nextInt(fx.size()))[0]));
     add(r,lab(19,t("Combos","কম্বো")),()->combos()); add(r,lab(6,t("Tips","টিপস")),()->tips());
     add(r,lab(55,sp.getBoolean("az",false)?"A–Z":t("Top used","বেশি ব্যবহৃত")),()->{sp.edit().putBoolean("az",!sp.getBoolean("az",false)).apply();show(0);});
-    add(r,lab(48,jo("learned").length()+"/"+fx.size()),()->learned()); return hs(r); }
+    add(r,lab(48,jo("learned").length()+"/"+fx.size()),()->learned()); add(r,lab(35,t("Stacks","স্ট্যাক")),()->stacks()); add(r,lab(25,t("Quick-find","কুইক-ফাইন্ড")),()->quick()); add(r,lab(8,t("Challenges","চ্যালেঞ্জ")),()->challenges()); return hs(r); }
   View goals(EditText e){ LinearLayout r=new LinearLayout(this); String[][] g={{lab(4,"Neon"),"neon glow"},{lab(15,"Glitch"),"glitch"},{lab(43,"Transition"),"transition"},{lab(42,"Text"),"text"},{lab(44,"Shake"),"shake"},{lab(3,"Colour"),"color"},{lab(35,"Background"),"background"},{lab(24,"Mask"),"mask"}};
     for(String[] x:g) add(r,x[0],()->{e.setText(x[1]);e.setSelection(x[1].length());}); return hs(r); }
   void page(String title,String[][] items){ onBack=()->show(tab); LinearLayout c=col(); c.addView(back(title)); for(String[] it:items) c.addView(sec(it[0],it[1])); swap(c); }
@@ -248,4 +248,112 @@ public class MainActivity extends Activity {
   void buildNav(int cur){ android.transition.TransitionManager.beginDelayedTransition(navBar); navBar.removeAllViews(); int[] ics={R.drawable.ic_home,R.drawable.ic_search,R.drawable.ic_heart}; String[] lb={t("Home","হোম"),t("Search","সার্চ"),"My Pick"};
     for(int i=0;i<3;i++){ final int k=i; boolean on=i==cur; LinearLayout b=new LinearLayout(this); b.setGravity(Gravity.CENTER); if(on)b.setBackground(glass(26,cAc)); ImageView v=new ImageView(this); v.setImageResource(ics[i]); v.setColorFilter(on?0xFF06110A:cTx); b.addView(v,new LinearLayout.LayoutParams(dp(22),dp(22)));
       if(on){TextView l=tv(lb[i],12,true);l.setTextColor(0xFF06110A);l.setPadding(dp(8),0,0,0);b.addView(l);} b.setOnClickListener(x->show(k)); navBar.addView(b,new LinearLayout.LayoutParams(0,-1,on?2f:1f)); } }
+
+  // ================= v2 =================
+  String pendKey; Runnable pendDone; boolean pendMulti; Set<String> qt=new HashSet<>();
+  static final String[][] CH={{"wc,fe","Reveal a logo with a soft circular wipe","লোগো নরম গোলাকার উইপে রিভিল করুন"},{"rgb,gml","Make a beat-synced glitch title","বিটের সাথে মেলানো গ্লিচ টাইটেল বানান"},{"lg,lsh","Build neon text with glow and a long shadow","গ্লো ও লং শ্যাডো দিয়ে নিয়ন টেক্সট বানান"},{"os,sw","Create a natural idle shake for a character","ক্যারেক্টারের জন্য স্বাভাবিক আইডল শেক বানান"},{"pc,mb","Make a page-turn transition between two photos","দুটি ছবির মাঝে পেজ-টার্ন ট্রানজিশন বানান"},{"tp,gf","Type a quote over an animated gradient","অ্যানিমেটেড গ্রেডিয়েন্টের ওপর কোট টাইপ করুন"},{"sh,mb","Shatter a title with impact blur","ইমপ্যাক্ট ব্লারসহ টাইটেল ভেঙে ফেলুন"},{"hue,bc","Recolor one clip in three moods","একটি ক্লিপ তিন মুডে রিকালার করুন"},{"ck,gb","Replace a green screen and blur the new background","গ্রিন স্ক্রিন বদলে নতুন ব্যাকগ্রাউন্ড ব্লার করুন"},{"gr,gf","Make a moving tech grid background","চলমান টেক গ্রিড ব্যাকগ্রাউন্ড বানান"}};
+  void round(View v,int r){v.setClipToOutline(true);v.setOutlineProvider(new ViewOutlineProvider(){public void getOutline(View x,Outline o){o.setRoundRect(0,0,x.getWidth(),x.getHeight(),dp(r));}});}
+  LinearLayout.LayoutParams rm(){LinearLayout.LayoutParams p=lp(-2,-2,0);p.rightMargin=dp(8);return p;}
+  File imgDir(){File d=new File(getFilesDir(),"img");d.mkdirs();return d;}
+  JSONArray imgs(String k){JSONArray a=jo("imgs").optJSONArray(k);return a==null?new JSONArray():a;}
+  void setImgs(String k,JSONArray a){JSONObject o=jo("imgs");set(o,k,a);put("imgs",o);}
+  Bitmap bmp(String n,int max){BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;String p=new File(imgDir(),n).getPath();BitmapFactory.decodeFile(p,o);int s=1;while(o.outWidth/s>max*2||o.outHeight/s>max*2)s*=2;o.inJustDecodeBounds=false;o.inSampleSize=s;return BitmapFactory.decodeFile(p,o);}
+  ImageView thumb(String n,int w,int h){ImageView v=new ImageView(this);v.setImageBitmap(bmp(n,Math.max(w,h)));v.setScaleType(ImageView.ScaleType.CENTER_CROP);v.setBackground(glass(18,cCard));round(v,18);v.setAlpha(0f);v.animate().alpha(1f).setDuration(250).start();return v;}
+  void pickImgs(String key,boolean multi,Runnable done){pendKey=key;pendDone=done;pendMulti=multi;Intent i=new Intent(Intent.ACTION_GET_CONTENT);i.setType("image/*");if(multi)i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);startActivityForResult(i,11);}
+  void gotImgs(Intent d){ List<Uri> us=new ArrayList<>(); if(d.getClipData()!=null){for(int i=0;i<d.getClipData().getItemCount();i++)us.add(d.getClipData().getItemAt(i).getUri());} else if(d.getData()!=null) us.add(d.getData());
+    JSONArray a=pendMulti?imgs(pendKey):new JSONArray();
+    for(Uri u:us){ try{ BitmapFactory.Options o=new BitmapFactory.Options(); o.inJustDecodeBounds=true; try(InputStream in=getContentResolver().openInputStream(u)){BitmapFactory.decodeStream(in,null,o);}
+      int sc=1; while(o.outWidth/sc>2000) sc*=2; o=new BitmapFactory.Options(); o.inSampleSize=sc; Bitmap b; try(InputStream in=getContentResolver().openInputStream(u)){b=BitmapFactory.decodeStream(in,null,o);}
+      String n="i"+System.currentTimeMillis()+"_"+a.length()+".jpg"; try(FileOutputStream fo=new FileOutputStream(new File(imgDir(),n))){b.compress(Bitmap.CompressFormat.JPEG,88,fo);} a.put(n); }catch(Exception e){toast("Error"); } }
+    setImgs(pendKey,a); if(pendDone!=null) pendDone.run(); }
+  View imgStrip(String key,Runnable refresh){ LinearLayout r=new LinearLayout(this); JSONArray a=imgs(key);
+    for(int i=0;i<a.length();i++){ final int k=i; ImageView v=thumb(a.optString(i),96,96); v.setOnClickListener(x->viewer(key,k,refresh)); LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(96),dp(96)); p.rightMargin=dp(8); r.addView(v,p); }
+    ImageView plus=fic(51); plus.setPadding(dp(32),dp(32),dp(32),dp(32)); plus.setBackground(glass(18,cCard)); plus.setOnClickListener(x->pickImgs(key,true,refresh)); r.addView(plus,new LinearLayout.LayoutParams(dp(96),dp(96))); return hs(r); }
+  void viewer(String key,int start,Runnable refresh){ if(imgs(key).length()==0)return; Dialog d=new Dialog(this,android.R.style.Theme_Black_NoTitleBar_Fullscreen); final int[] cur={start};
+    FrameLayout f=new FrameLayout(this); f.setBackgroundColor(0xFF000000); ImageView iv=new ImageView(this); iv.setScaleType(ImageView.ScaleType.FIT_CENTER); f.addView(iv,-1,-1);
+    TextView cnt=tv("",12,true); cnt.setTextColor(0xFFFFFFFF); FrameLayout.LayoutParams cp=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.CENTER_HORIZONTAL); cp.topMargin=dp(36); f.addView(cnt,cp);
+    Runnable upd=()->{JSONArray b=imgs(key); iv.setScaleX(1f); iv.setScaleY(1f); iv.setImageBitmap(bmp(b.optString(cur[0]),1600)); cnt.setText((cur[0]+1)+" / "+b.length());};
+    ScaleGestureDetector sg=new ScaleGestureDetector(this,new ScaleGestureDetector.SimpleOnScaleGestureListener(){public boolean onScale(ScaleGestureDetector g){float z=Math.max(1f,Math.min(4f,iv.getScaleX()*g.getScaleFactor()));iv.setScaleX(z);iv.setScaleY(z);return true;}});
+    GestureDetector gd=new GestureDetector(this,new GestureDetector.SimpleOnGestureListener(){public boolean onFling(MotionEvent e1,MotionEvent e2,float vx,float vy){ if(iv.getScaleX()>1.05f)return false; int n=imgs(key).length(); if(vx<-600&&cur[0]<n-1){cur[0]++;upd.run();return true;} if(vx>600&&cur[0]>0){cur[0]--;upd.run();return true;} return false;} public boolean onDoubleTap(MotionEvent e){iv.setScaleX(1f);iv.setScaleY(1f);return true;}});
+    f.setOnTouchListener((v,e)->{sg.onTouchEvent(e);gd.onTouchEvent(e);return true;});
+    LinearLayout bt=new LinearLayout(this); TextView del=tv(t("Delete","মুছুন"),13,true); del.setTextColor(0xFFFFFFFF); del.setPadding(dp(24),dp(14),dp(24),dp(14)); TextView cl=tv(t("Close","বন্ধ"),13,true); cl.setTextColor(0xFFFFFFFF); cl.setPadding(dp(24),dp(14),dp(24),dp(14));
+    del.setOnClickListener(x->{ JSONArray b=imgs(key),n=new JSONArray(); for(int i=0;i<b.length();i++) if(i!=cur[0]) n.put(b.optString(i)); new File(imgDir(),b.optString(cur[0])).delete(); setImgs(key,n); if(n.length()==0){d.dismiss();return;} cur[0]=Math.min(cur[0],n.length()-1); upd.run(); });
+    cl.setOnClickListener(x->d.dismiss()); bt.addView(del); bt.addView(cl); f.addView(bt,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));
+    d.setContentView(f); d.setOnDismissListener(x->refresh.run()); d.show(); upd.run(); }
+  View compare(String id,Runnable refresh){ LinearLayout box=new LinearLayout(this); box.setOrientation(1); String k0="ba:"+id+":0",k1="ba:"+id+":1"; JSONArray b0=imgs(k0),b1=imgs(k1);
+    if(b0.length()>0&&b1.length()>0){ FrameLayout f=new FrameLayout(this); round(f,18); ImageView af=new ImageView(this),bf=new ImageView(this); af.setScaleType(ImageView.ScaleType.CENTER_CROP); bf.setScaleType(ImageView.ScaleType.CENTER_CROP); af.setImageBitmap(bmp(b1.optString(0),900)); bf.setImageBitmap(bmp(b0.optString(0),900)); f.addView(af,-1,-1); f.addView(bf,-1,-1);
+      View ln=new View(this); ln.setBackgroundColor(cAc); f.addView(ln,new FrameLayout.LayoutParams(dp(3),-1)); TextView l0=tv(t("Before","আগে"),11,true),l1=tv(t("After","পরে"),11,true); l0.setTextColor(0xFFFFFFFF); l1.setTextColor(0xFFFFFFFF); l0.setPadding(dp(10),0,0,dp(8)); l1.setPadding(0,0,dp(10),dp(8));
+      f.addView(l0,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.START)); f.addView(l1,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END));
+      f.setOnTouchListener((v,e)->{ v.getParent().requestDisallowInterceptTouchEvent(true); int x=Math.max(0,Math.min((int)e.getX(),v.getWidth())); bf.setClipBounds(new Rect(0,0,x,v.getHeight())); ln.setTranslationX(x-dp(1)); return true; });
+      f.post(()->{ int w=f.getWidth(); bf.setClipBounds(new Rect(0,0,w/2,f.getHeight())); ln.setTranslationX(w/2f); }); box.addView(f,lp(-1,dp(220),4)); }
+    LinearLayout r=new LinearLayout(this); r.addView(btn(lab(45,t("Set before","আগের ছবি")),()->pickImgs(k0,false,refresh)),rm()); r.addView(btn(lab(45,t("Set after","পরের ছবি")),()->pickImgs(k1,false,refresh)),rm()); box.addView(hs(r),lp(-1,-2,8)); return box; }
+
+  // ---- stacks ----
+  void upStack(String id,java.util.function.Consumer<JSONObject> fn){JSONArray a=ja("stacks");for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o.optString("id").equals(id))fn.accept(o);}put("stacks",a);}
+  void stacks(){ onBack=()->show(tab); LinearLayout c=col(); c.addView(back(t("Effect stacks","ইফেক্ট স্ট্যাক")));
+    c.addView(tv(t("Chain 2–5 effects into a named recipe with notes and images.","২–৫টি ইফেক্ট সাজিয়ে নোট ও ছবিসহ রেসিপি বানান।"),12,false),lp(-2,-2,6));
+    c.addView(btn(lab(51,t("New stack","নতুন স্ট্যাক")),()->{JSONArray a=ja("stacks");JSONObject o=new JSONObject();String id=""+System.currentTimeMillis();set(o,"id",id);set(o,"n",t("My stack","আমার স্ট্যাক"));set(o,"fx",new JSONArray());a.put(o);put("stacks",a);stackEdit(id);}),lp(-2,-2,12));
+    JSONArray a=ja("stacks"); for(int i=0;i<a.length();i++){ JSONObject o=a.optJSONObject(i); JSONArray fa=o.optJSONArray("fx"); StringBuilder sb=new StringBuilder(); for(int k=0;k<fa.length();k++){String[] g=find(fa.optString(k)); if(g!=null){if(sb.length()>0)sb.append(" → "); sb.append(g[2]);}}
+      View v=sec(o.optString("n"),sb.length()>0?sb.toString():t("Empty","খালি")); String id=o.optString("id"); v.setOnClickListener(x->stackEdit(id)); c.addView(v); }
+    swap(c); }
+  void stackEdit(String id){ onBack=()->stacks(); JSONObject so=null; JSONArray all=ja("stacks"); for(int i=0;i<all.length();i++) if(all.optJSONObject(i).optString("id").equals(id)) so=all.optJSONObject(i); if(so==null){stacks();return;}
+    LinearLayout c=col(); c.addView(back(t("Edit stack","স্ট্যাক এডিট")));
+    EditText nm=new EditText(this); nm.setSingleLine(); nm.setTextSize(14); nm.setBackground(glass(16,cCard)); nm.setPadding(dp(16),dp(12),dp(16),dp(12)); nm.setText(so.optString("n"));
+    nm.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence q,int a,int b,int d){} public void onTextChanged(CharSequence q,int a,int b,int d){} public void afterTextChanged(Editable q){upStack(id,o->set(o,"n",q.toString()));}}); c.addView(nm,lp(-1,-2,12));
+    JSONArray fa=so.optJSONArray("fx"); c.addView(tv(t("Order (top runs first)","ক্রম (উপরেরটি আগে)"),12,true),lp(-2,-2,14));
+    for(int i=0;i<fa.length();i++){ final int k=i; String[] g=find(fa.optString(i)); if(g==null)continue; LinearLayout r=new LinearLayout(this); r.setGravity(16); r.setPadding(dp(14),dp(6),dp(8),dp(6)); r.setBackground(glass(16,cCard));
+      TextView n=tv((i+1)+". "+g[2],13,true); n.setOnClickListener(x->detail(g[0])); r.addView(n,new LinearLayout.LayoutParams(0,-2,1));
+      TextView up=btn("▲",()->mv(id,k,k-1)),dn=btn("▼",()->mv(id,k,k+1)),rmv=btn("✕",()->rmFx(id,k)); r.addView(up,rm()); r.addView(dn,rm()); r.addView(rmv); c.addView(r,lp(-1,-2,8)); }
+    if(fa.length()<5) c.addView(btn(lab(51,t("Add effect","ইফেক্ট যোগ")),()->{ String[] names=new String[fx.size()]; for(int i=0;i<names.length;i++)names[i]=fx.get(i)[2];
+      new AlertDialog.Builder(this,dlg).setItems(names,(d,w)->{upStack(id,o->o.optJSONArray("fx").put(fx.get(w)[0]));stackEdit(id);}).show(); }),lp(-2,-2,12));
+    c.addView(tv(t("Notes","নোট"),12,true),lp(-2,-2,16)); EditText nt=new EditText(this); nt.setTextSize(12); nt.setMinLines(3); nt.setGravity(Gravity.TOP); nt.setBackground(glass(14,cCard)); nt.setPadding(dp(14),dp(12),dp(14),dp(12)); nt.setText(so.optString("note"));
+    nt.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence q,int a,int b,int d){} public void onTextChanged(CharSequence q,int a,int b,int d){} public void afterTextChanged(Editable q){upStack(id,o->set(o,"note",q.toString()));}}); c.addView(nt,lp(-1,-2,8));
+    c.addView(tv(t("Photos","ছবি"),12,true),lp(-2,-2,14)); c.addView(imgStrip("stack:"+id,()->stackEdit(id)),lp(-1,-2,8));
+    c.addView(btn(t("Delete stack","স্ট্যাক মুছুন"),()->ask(t("Delete this stack?","স্ট্যাক মুছবেন?"),()->{JSONArray a=ja("stacks"),n=new JSONArray();for(int i=0;i<a.length();i++)if(!a.optJSONObject(i).optString("id").equals(id))n.put(a.optJSONObject(i));put("stacks",n);stacks();})),lp(-2,-2,18)); swap(c); }
+  void mv(String id,int i,int j){ upStack(id,o->{JSONArray a=o.optJSONArray("fx"); if(j<0||j>=a.length())return; try{String x=a.optString(i);a.put(i,a.optString(j));a.put(j,x);}catch(Exception e){}}); stackEdit(id); }
+  void rmFx(String id,int i){ upStack(id,o->{JSONArray a=o.optJSONArray("fx"),n=new JSONArray();for(int k=0;k<a.length();k++)if(k!=i)n.put(a.optString(k));set(o,"fx",n);}); stackEdit(id); }
+
+  // ---- quick-find ----
+  void quick(){ onBack=()->show(tab); LinearLayout c=col(); c.addView(back(t("Quick-find","কুইক-ফাইন্ড")));
+    c.addView(tv(t("Pick a frame from your edit, tag what you want, and E.AI suggests effects.","আপনার এডিটের একটি ফ্রেম বাছুন, কী চান ট্যাগ করুন; E.AI ইফেক্ট সাজেস্ট করবে।"),12,false),lp(-2,-2,6));
+    JSONArray im=imgs("qf"); if(im.length()>0) c.addView(thumb(im.optString(0),400,180),lp(-1,dp(180),12));
+    c.addView(btn(lab(45,t("Pick frame","ফ্রেম বাছুন")),()->pickImgs("qf",false,()->quick())),lp(-2,-2,10));
+    String[] tg={"glow","shake","glitch","blur","transition","text","color","background","mask","distortion","motion","3d"};
+    for(int k=0;k<2;k++){ LinearLayout r=new LinearLayout(this); for(int j=k*6;j<k*6+6;j++){ String g=tg[j]; boolean on=qt.contains(g); TextView b=tv(g,11,true); b.setTextColor(on?0xFF06110A:cTx); b.setBackground(glass(18,on?cAc:cCard)); b.setPadding(dp(14),dp(8),dp(14),dp(8)); b.setOnClickListener(x->{if(!qt.remove(g))qt.add(g);quick();}); r.addView(b,rm()); } c.addView(hs(r),lp(-1,-2,10)); }
+    if(!qt.isEmpty()){ String[] tk=qt.toArray(new String[0]); final List<String[]> l=new ArrayList<>(); final Map<String,Integer> sc=new HashMap<>(); for(String[] f:fx){int v=score(f,tk); if(v>0){l.add(f);sc.put(f[0],v);}} Collections.sort(l,(a,b)->sc.get(b[0])-sc.get(a[0]));
+      if(l.size()>6) l.subList(6,l.size()).clear();
+      if(!l.isEmpty()){ String tags=TextUtils.join(", ",tk); String[] a0=l.get(0); String ai=bn?"E.AI: ["+tags+"] এর জন্য "+a0[2]+" দিয়ে শুরু করুন"+(l.size()>1?", তারপর "+l.get(1)[2]:"")+"। কন্ট্রোল: "+a0[6]+"।":"E.AI: For ["+tags+"], start with "+a0[2]+(l.size()>1?", then "+l.get(1)[2]:"")+". Tweak: "+a0[6]+".";
+        TextView ac=tv(ai,12,false); ac.setPadding(dp(14),dp(12),dp(14),dp(12)); ac.setBackground(glass(16,cCard)); c.addView(ac,lp(-1,-2,14)); LinearLayout box=new LinearLayout(this); box.setOrientation(1); c.addView(box,lp(-1,-2,10)); fill(box,l); } }
+    swap(c); }
+
+  // ---- challenges ----
+  void challenges(){ onBack=()->show(tab); LinearLayout c=col(); c.addView(back(t("Challenges","চ্যালেঞ্জ"))); int n=jo("chdone").length();
+    String[] bd={"—","Starter","Starter","Explorer","Explorer","Explorer","Pro","Pro","Pro","Pro","Master"};
+    c.addView(sec(t("Streak & badge","স্ট্রিক ও ব্যাজ"),sp.getInt("streak",0)+" "+t("day streak","দিনের স্ট্রিক")+"  ·  "+n+"/"+CH.length+" "+t("done","সম্পন্ন")+"  ·  "+bd[Math.min(n,10)]));
+    int td=(int)((System.currentTimeMillis()/86400000L)%CH.length); c.addView(tv(t("Today's challenge","আজকের চ্যালেঞ্জ"),13,true),lp(-2,-2,16)); c.addView(chCard(td),lp(-1,-2,8));
+    c.addView(tv(t("All challenges","সব চ্যালেঞ্জ"),13,true),lp(-2,-2,18)); for(int i=0;i<CH.length;i++) if(i!=td) c.addView(chCard(i),lp(-1,-2,8)); swap(c); }
+  View chCard(int i){ String[] h=CH[i]; boolean ok=jo("chdone").has(""+i); LinearLayout l=new LinearLayout(this); l.setOrientation(1); l.setPadding(dp(14),dp(12),dp(14),dp(12)); l.setBackground(glass(16,cCard));
+    l.addView(tvi(lab(ok?52:8,bn?h[2]:h[1]),13,true)); LinearLayout r=new LinearLayout(this); for(String id:h[0].split(",")){String[] f=find(id); if(f!=null) r.addView(btn(f[2],()->detail(id)),rm());} l.addView(hs(r),lp(-1,-2,8));
+    if(ok){ JSONArray a=imgs("ch:"+i); if(a.length()>0) l.addView(thumb(a.optString(0),400,120),lp(-1,dp(120),8)); }
+    else l.addView(btn(lab(45,t("Attach screenshot & complete","স্ক্রিনশট দিয়ে সম্পন্ন করুন")),()->pickImgs("ch:"+i,false,()->complete(i))),lp(-2,-2,8)); return l; }
+  void complete(int i){ if(imgs("ch:"+i).length()==0) return; JSONObject d=jo("chdone"); set(d,""+i,1); put("chdone",d); JSONObject l=jo("learned"); for(String id:CH[i][0].split(",")) set(l,id,1); put("learned",l);
+    int td=(int)(System.currentTimeMillis()/86400000L),last=sp.getInt("lastday",-1); if(last!=td) sp.edit().putInt("streak",last==td-1?sp.getInt("streak",0)+1:1).putInt("lastday",td).apply();
+    toast(t("Challenge complete!","চ্যালেঞ্জ সম্পন্ন!")); challenges(); }
+
+  // ---- backup / restore ----
+  void backup(){Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/zip");i.putExtra(Intent.EXTRA_TITLE,"AMEffects-backup.zip");startActivityForResult(i,21);}
+  void restore(){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,22);}
+  void copy(InputStream in,OutputStream out)throws IOException{byte[] b=new byte[8192];int n;while((n=in.read(b))>0)out.write(b,0,n);}
+  void doBackup(Uri u){ try(java.util.zip.ZipOutputStream z=new java.util.zip.ZipOutputStream(getContentResolver().openOutputStream(u))){ JSONObject p=new JSONObject(); for(Map.Entry<String,?> e:sp.getAll().entrySet()) set(p,e.getKey(),e.getValue());
+      z.putNextEntry(new java.util.zip.ZipEntry("prefs.json")); z.write(p.toString().getBytes("UTF-8")); z.closeEntry();
+      File[] fs=imgDir().listFiles(); if(fs!=null) for(File f:fs){ z.putNextEntry(new java.util.zip.ZipEntry("img/"+f.getName())); try(FileInputStream in=new FileInputStream(f)){copy(in,z);} z.closeEntry(); }
+      File av=new File(getFilesDir(),"avatar.png"); if(av.exists()){ z.putNextEntry(new java.util.zip.ZipEntry("avatar.png")); try(FileInputStream in=new FileInputStream(av)){copy(in,z);} z.closeEntry(); }
+      toast(t("Backup saved","ব্যাকআপ সেভ হয়েছে")); }catch(Exception e){toast("Error");} }
+  void doRestore(Uri u){ try(java.util.zip.ZipInputStream z=new java.util.zip.ZipInputStream(getContentResolver().openInputStream(u))){ java.util.zip.ZipEntry e; JSONObject p=null;
+      while((e=z.getNextEntry())!=null){ ByteArrayOutputStream b=new ByteArrayOutputStream(); copy(z,b); String n=e.getName();
+        if(n.equals("prefs.json")){ p=new JSONObject(b.toString("UTF-8")); }
+        else if(n.startsWith("img/")){ try(FileOutputStream fo=new FileOutputStream(new File(imgDir(),new File(n).getName()))){fo.write(b.toByteArray());} }
+        else if(n.equals("avatar.png")){ try(FileOutputStream fo=new FileOutputStream(new File(getFilesDir(),"avatar.png"))){fo.write(b.toByteArray());} } }
+      if(p!=null){ SharedPreferences.Editor ed=sp.edit().clear(); Iterator<String> it=p.keys(); while(it.hasNext()){ String k=it.next(); Object v=p.get(k); if(v instanceof Boolean) ed.putBoolean(k,(Boolean)v); else if(v instanceof Number) ed.putInt(k,((Number)v).intValue()); else ed.putString(k,v.toString()); } ed.apply(); }
+      toast(t("Restored","রিস্টোর হয়েছে")); recreate(); }catch(Exception e){toast("Error");} }
 }
