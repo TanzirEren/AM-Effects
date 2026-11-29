@@ -1,9 +1,33 @@
 plugins { id 'com.android.application' }
+
+def ksFile = System.getenv("KEYSTORE_FILE")
+
 android {
     namespace 'com.am.effects.find'
     compileSdk 34
-    defaultConfig { applicationId 'com.am.effects.find'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
-    buildTypes { release { minifyEnabled false } }
+    defaultConfig {
+        applicationId 'com.am.effects.find'
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile) signingConfig signingConfigs.release
+        }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     aaptOptions { noCompress 'mp4' }
 }
