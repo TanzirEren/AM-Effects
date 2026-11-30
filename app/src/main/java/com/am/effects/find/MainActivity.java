@@ -15,8 +15,8 @@ import java.io.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
-  static final String[] CE={"Color","Glow","Blur","Glitch","Transition","Motion","Background","Text","Mask","Distortion","3D"};
-  static final String[] CB={"রং","গ্লো","ব্লার","গ্লিচ","ট্রানজিশন","মোশন","ব্যাকগ্রাউন্ড","টেক্সট","মাস্ক","বিকৃতি","থ্রিডি"};
+  static final String[] CE={"Color","Glow","Blur","Glitch","Transition","Motion","Background","Text","Mask","Distortion","3D","Pattern","Stylize"};
+  static final String[] CB={"রং","গ্লো","ব্লার","গ্লিচ","ট্রানজিশন","মোশন","ব্যাকগ্রাউন্ড","টেক্সট","মাস্ক","বিকৃতি","থ্রিডি","প্যাটার্ন","স্টাইলাইজ"};
   static final String[][] SY={{"neon","glow"},{"shake","oscillate"},{"reveal","wipe"},{"break","shatter"},{"pixel","mosaic"},{"green","chroma"},{"typing","text"},{"colour","hue"},{"color","hue"},{"zoom","blur"},{"swipe","motion"},{"flip","page"},{"রং","hue"},{"গ্লো","glow"},{"ব্লার","blur"},{"গ্লিচ","glitch"},{"ট্রানজিশন","transition"}};
   static final String[] EMO="📁 ⭐ 🎬 🎨 ✨ 🔥 💡 🌈 🎯 🎵 🧩 🚀 💎 🌙 ☀️ ⚡ 🎞️ 🖌️ 🪄 🔮 🧪 📌 🏷️ 💫 🌊 🍀 🎭 🧿 📷 🎧 🕹️ 🌸 🦋 🧊 🪐 👑 🎪 🧲 🔔 📎 🗂️ 💥 🌀 🎇 🖤 🤍 💜 💙 🧡 💚".split(" ");
   SharedPreferences sp; boolean bn; List<String[]> fx=new ArrayList<>();
@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
   void detail(String id){ String[] f=find(id); use(id); onBack=()->show(tab); LinearLayout c=col(); c.addView(back(f[2]));
     TextView ch=tv(cn(f[1]),11,true); ch.setBackground(glass(14,cCard)); ch.setPadding(dp(12),dp(5),dp(12),dp(5)); c.addView(ch,lp(-2,-2,12));
     c.addView(sec(t("What it does","এটি কী করে"),bn?f[4]:f[3])); c.addView(sec(t("Where to use","কোথায় ব্যবহার করবেন"),f[5]));
-    c.addView(sec(t("Key controls","গুরুত্বপূর্ণ কন্ট্রোল"),f[6]));
+    c.addView(sec(t("Key controls","গুরুত্বপূর্ণ কন্ট্রোল"),f[6])); if(f.length>7) c.addView(btn(lab(41,t("Open official guide","অফিসিয়াল গাইড খুলুন")),()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://guide.alightmotion.com/effects/"+f[7])))),lp(-2,-2,10));
     c.addView(tv(t("Your note (auto-saved)","আপনার নোট (অটো সেভ)"),12,true),lp(-2,-2,16));
     EditText e=new EditText(this); e.setTextSize(12); e.setMinLines(3); e.setGravity(Gravity.TOP); e.setBackground(glass(14,cCard)); e.setPadding(dp(14),dp(12),dp(14),dp(12)); e.setText(jo("notes").optString(id)); e.setHint(t("Write your tips…","আপনার টিপস লিখুন…"));
     e.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int b,int d){} public void onTextChanged(CharSequence s,int a,int b,int d){} public void afterTextChanged(Editable s){JSONObject n=jo("notes");set(n,id,s.toString());put("notes",n);}});
@@ -202,7 +202,7 @@ public class MainActivity extends Activity {
     c.addView(btn(t("Reset learned progress","শেখার অগ্রগতি রিসেট"),()->ask(t("Reset learned progress?","অগ্রগতি রিসেট করবেন?"),()->put("learned",new JSONObject()))),lp(-2,-2,10));
     c.addView(btn(t("Delete all notes","সব নোট মুছুন"),()->ask(t("Delete every note?","সব নোট মুছবেন?"),()->put("notes",new JSONObject()))),lp(-2,-2,10));
     c.addView(btn(t("Reset everything","সবকিছু রিসেট"),()->ask(t("Erase all app data (folders, picks, notes, settings)?","সব ডেটা মুছবেন (ফোল্ডার, পিক, নোট, সেটিংস)?"),()->{sp.edit().clear().apply();recreate();})),lp(-2,-2,10));
-    hd(c,t("About","সম্পর্কে")); TextView ab=tv("AM Effects v2.0.0 · com.am.effects.find\n"+t("Unofficial guide, not affiliated with Alight Motion.","অনানুষ্ঠানিক গাইড; Alight Motion-এর সাথে সম্পর্কিত নয়।"),11,false); ab.setTextColor(cMute); c.addView(ab,lp(-2,-2,8)); swap(c); }
+    hd(c,t("About","সম্পর্কে")); TextView ab=tv("AM Effects v2.1.0 · com.am.effects.find\n"+t("Unofficial guide, not affiliated with Alight Motion.","অনানুষ্ঠানিক গাইড; Alight Motion-এর সাথে সম্পর্কিত নয়।"),11,false); ab.setTextColor(cMute); c.addView(ab,lp(-2,-2,8)); swap(c); }
   void hd(LinearLayout c,String s){TextView h=tv(s.toUpperCase(),11,true);h.setTextColor(cAc);h.setLetterSpacing(.1f);c.addView(h,lp(-2,-2,26));}
   void ask(String m,Runnable ok){new AlertDialog.Builder(this,dlg).setMessage(m).setNegativeButton(t("Cancel","বাতিল"),null).setPositiveButton("OK",(d,w)->ok.run()).show();}
   void seg(LinearLayout c,String label,String[] o,int cur,java.util.function.IntConsumer cb){ c.addView(tv(label,12,false),lp(-2,-2,14)); LinearLayout r=new LinearLayout(this);
@@ -239,7 +239,7 @@ public class MainActivity extends Activity {
     else {cBg=cBg;cTx=0xFF12261A;cCard=0xFFF0F8F3;cAc=0xFF5FD08F;cMute=0xFF5F7A69;cLine=0x332E9E5B;cNav=0xF2FFFFFF;cPanel=0xF8FFFFFF;dlg=R.style.Dlg;} }
   String lab(int i,String s){return "\u0001"+i+"\u0001"+s;}
   int fidx(String s){try{return Integer.parseInt(s);}catch(Exception e){return 0;}}
-  int ci(String c){switch(c){case "Color":return 3;case "Glow":return 4;case "Blur":return 49;case "Glitch":return 15;case "Transition":return 43;case "Motion":return 44;case "Background":return 35;case "Text":return 42;case "Mask":return 24;case "Distortion":return 22;default:return 30;}}
+  int ci(String c){switch(c){case "Color":return 3;case "Glow":return 4;case "Blur":return 49;case "Glitch":return 15;case "Transition":return 43;case "Motion":return 44;case "Background":return 35;case "Text":return 42;case "Mask":return 24;case "Distortion":return 22;case "Pattern":return 46;case "Stylize":return 45;default:return 30;}}
   Drawable vic(int i,int px,int color){Drawable d=getDrawable(getResources().getIdentifier("fi_"+i,"drawable",getPackageName())).mutate();d.setTint(color);d.setBounds(0,0,px,px);return d;}
   void icon(TextView v,String l,int color){ if(l.startsWith("\u0001")){int e=l.indexOf('\u0001',1);int i=Integer.parseInt(l.substring(1,e));String tx=l.substring(e+1);v.setText(tx);v.setCompoundDrawables(vic(i,dp(14),color),null,null,null);v.setCompoundDrawablePadding(tx.isEmpty()?0:dp(6));} else v.setText(l); }
   void setLab(TextView v,String l){v.setCompoundDrawables(null,null,null,null);icon(v,l,cTx);}
